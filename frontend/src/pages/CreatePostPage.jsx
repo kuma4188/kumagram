@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Plus, X, Music, Loader2 } from "lucide-react";
 import api from "../api/client";
+import { Eye, EyeOff, Plus, X, Music, Loader2, Star } from "lucide-react";
 
 const BACKEND_URL = "";
 
@@ -11,6 +12,7 @@ const POST_TYPES = [
   { id: "music", label: "Music" },
   { id: "dictionary", label: "Dictionary" },
   { id: "balance", label: "Balance game" },
+  { id: "review", label: "Review" },
 ];
 
 export default function CreatePostPage() {
@@ -45,6 +47,11 @@ export default function CreatePostPage() {
   const [balanceSituation, setBalanceSituation] = useState("");
   const [balanceOption1, setBalanceOption1] = useState("");
   const [balanceOption2, setBalanceOption2] = useState("");
+
+  // 6. Review 전용 상태 (1~5점 별점, 잘한 점, 수정할 점)
+  const [reviewRating, setReviewRating] = useState(0);
+  const [wentWell, setWentWell] = useState("");
+  const [toImprove, setToImprove] = useState("");
 
   const avatarUrl = user.profile_image
     ? `${BACKEND_URL}${user.profile_image}`
@@ -132,6 +139,20 @@ export default function CreatePostPage() {
         situation: balanceSituation.trim(),
         option1: balanceOption1.trim(),
         option2: balanceOption2.trim(),
+      };
+    } else if (activeType === "review") {
+      if (reviewRating < 1 || reviewRating > 5) {
+        alert("Please select a star rating from 1 to 5.");
+        return;
+      }
+      if (!wentWell.trim() || !toImprove.trim()) {
+        alert("Please fill in both What went well and What to improve.");
+        return;
+      }
+      extraData = {
+        rating: reviewRating,
+        went_well: wentWell.trim(),
+        to_improve: toImprove.trim(),
       };
     }
 
@@ -475,6 +496,69 @@ export default function CreatePostPage() {
                 onChange={(e) => setBalanceOption2(e.target.value)}
                 placeholder="Opinion 2"
                 className="w-full text-sm px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-gray-900"
+              />
+            </div>
+          </div>
+        )}
+        {/* --- 유형 6: REVIEW 폼 --- */}
+        {activeType === "review" && (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                Rating
+              </label>
+              <div className="flex items-center gap-1.5">
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const isFilled = star <= reviewRating;
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setReviewRating(star)}
+                      aria-label={`Rate ${star} out of 5`}
+                      className="p-1 rounded-lg hover:bg-gray-50 transition"
+                    >
+                      <Star
+                        className={`w-7 h-7 transition ${
+                          isFilled
+                            ? "fill-amber-400 text-amber-400"
+                            : "fill-transparent text-gray-300"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+                <span className="ml-2 text-xs font-semibold text-gray-500">
+                  {reviewRating > 0 ? `${reviewRating} / 5` : "Tap a star"}
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">
+                What went well
+              </label>
+              <textarea
+                rows={3}
+                maxLength={2000}
+                value={wentWell}
+                onChange={(e) => setWentWell(e.target.value)}
+                placeholder="What went well?"
+                className="w-full text-sm p-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-gray-900 resize-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">
+                What to improve
+              </label>
+              <textarea
+                rows={3}
+                maxLength={2000}
+                value={toImprove}
+                onChange={(e) => setToImprove(e.target.value)}
+                placeholder="What can be improved?"
+                className="w-full text-sm p-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-gray-900 resize-none"
               />
             </div>
           </div>
