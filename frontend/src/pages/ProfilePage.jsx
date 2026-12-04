@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Grid, UserPlus, Layers, Lock, Camera } from "lucide-react";
+import { Grid, UserPlus, Layers, Lock, Camera, Star } from "lucide-react";
 import api from "../api/client";
 
 const BACKEND_URL = "";
@@ -134,6 +135,34 @@ export default function ProfilePage() {
             </span>
           </div>
         );
+        case "review": {
+        const rating = extra.rating || 0;
+        return (
+          <div className="w-full h-full bg-amber-50/60 flex flex-col items-center justify-center p-2 text-center">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+              Review
+            </span>
+            <div className="flex items-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((star) => {
+                const isFilled = star <= rating;
+                return (
+                  <Star
+                    key={star}
+                    className={`w-3.5 h-3.5 ${
+                      isFilled
+                        ? "fill-amber-400 text-amber-400"
+                        : "fill-transparent text-gray-300"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+            <span className="text-[11px] font-bold text-gray-800 mt-1">
+              {rating}/5
+            </span>
+          </div>
+        );
+      };
       default:
         return <div className="w-full h-full bg-gray-200" />;
     }
