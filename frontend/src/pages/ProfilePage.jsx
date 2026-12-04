@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Grid, UserPlus, Layers, Lock, Camera } from "lucide-react";
 import { Grid, UserPlus, Layers, Lock, Camera, Star } from "lucide-react";
 import api from "../api/client";
 
