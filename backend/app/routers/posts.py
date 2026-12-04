@@ -123,6 +123,11 @@ def create_post(
 
         parsed_extra["images"] = saved_image_urls
 
+    if post_type == "review":
+        rating = parsed_extra.get("rating")
+        if not isinstance(rating, int) or rating < 1 or rating > 5:
+            raise HTTPException(status_code=400, detail="Please rate this from 1 to 5 stars.")
+    
     new_post = Post(
         author_id=current_user.id,
         post_type=post_type,
