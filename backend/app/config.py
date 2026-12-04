@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     WALDO_Y_MIN: float
     WALDO_Y_MAX: float
 
+    VAPID_PUBLIC_KEY: str = ""
+    VAPID_PRIVATE_KEY: str = ""
+    VAPID_SUBJECT: str = "mailto:admin@kumagram.local"
+
     # 상위 폴더(../.env)에 있는 .env 파일을 읽어오도록 설정
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env", "../../.env"),
