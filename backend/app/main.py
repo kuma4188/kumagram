@@ -72,7 +72,8 @@ def health_check():
     return {"status": "ok", "message": "Kumastagram 백엔드 정상 작동 중!"}
 
 # (기존 main.py 코드 아래에 추가)
-from app.routers import auth, users, posts
+from app.routers import auth, users, posts, push
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(posts.router)
+app.include_router(push.router)
