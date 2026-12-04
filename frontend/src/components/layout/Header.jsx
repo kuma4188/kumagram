@@ -10,7 +10,35 @@ import {
 
 export default function Header() {
   const navigate = useNavigate();
+  const [isPushEnabled, setIsPushEnabled] = useState(false);
+  const [isPushLoading, setIsPushLoading] = useState(false);
 
+  useEffect(() => {
+    if (!isPushSupported()) return;
+    getCurrentPushSubscription()
+      .then((sub) => setIsPushEnabled(Boolean(sub)))
+      .catch(() => setIsPushEnabled(false));
+  }, []);
+
+  const handleTogglePush = async () => {
+    if (isPushLoading) return;
+    setIsPushLoading(true);
+    try {
+      if (isPushEnabled) {
+        await disablePushNotifications();
+        setIsPushEnabled(false);
+        alert("Notifications turned off.");
+      } else {
+        await enablePushNotifications();
+        setIsPushEnabled(true);
+        alert("Notifications turned on!");
+      }
+    } catch (err) {
+      alert(err.message || "Failed to update notification settings.");
+    } finally {
+      setIsPushLoading(false);
+    }
+  };
   // 2024년 8월 17일 기준 사귄 일수 및 기념일(100일 단위 / N주년) 계산 로직
 // 접속 지역 기준 사귄 일수 및 기념일(100일 단위 / N주년) 계산 로직
   const getAnniversaryInfo = () => {
