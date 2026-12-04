@@ -21,7 +21,7 @@ export default function Header() {
 
     // 사귄 당일을 1일로 계산 (+1)
     const days = Math.floor((todayUTC - startUTC) / (1000 * 60 * 60 * 24)) + 1;
-
+ 
     // 3. N주년 체크 (접속 지역의 현지 날짜가 8월 17일인 경우)
     const isYearlyAnniversary =
       currentMonth === 7 &&
