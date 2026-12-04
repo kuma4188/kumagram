@@ -6,7 +6,7 @@ import os
 import uuid
 import shutil
 import json
-
+from app.utils.push_notifier import send_push_to_user
 from app.database import get_db
 from app.models import User, Post, Comment, PostLike, BalanceVote
 from app.utils.security import get_current_user
@@ -138,6 +138,16 @@ def create_post(
     db.add(new_post)
     db.commit()
     db.refresh(new_post)
+    if is_public:
+        other_users = db.query(User).filter(User.id != current_user.id).all()
+        for other in other_users:
+            send_push_to_user(
+                db=db,
+                target_user_id=other.id,
+                title="kumagram",
+                body=f"{current_user.username} shared a new {post_type} post!",
+                url=f"/feed/{new_post.id}",
+            )
     return {"message": "Post created successfully!", "post_id": new_post.id}
 
 # 3. 메인 피드 목록 조회 API (1페이지당 10개씩 페이지네이션)
@@ -283,6 +293,14 @@ def toggle_like(
         new_like = PostLike(post_id=post_id, user_id=current_user.id)
         db.add(new_like)
         db.commit()
+        if post.author_id != current_user.id:
+            send_push_to_user(
+                db=db,
+                target_user_id=post.author_id,
+                title="kumagram",
+                body=f"{current_user.username} liked your post ❤️",
+                url=f"/feed/{post.id}",
+            )
 
     db.refresh(post)
     return serialize_post(post, current_user)
@@ -368,6 +386,16 @@ def create_comment(
     db.commit()
     db.refresh(new_comment)
     return {"id": new_comment.id, "message": "Comment added."}
+    post = db.query(Post).filter(Post.id == post_id).first()
+    if post and post.author_id != current_user.id:
+        preview = req.content.strip()[:40]
+        send_push_to_user(
+            db=db,
+            target_user_id=post.author_id,
+            title="kumagram",
+            body=f"{current_user.username} commented: {preview}",
+            url=f"/feed/{post.id}",
+        )
 
 @router.put("/comments/{comment_id}")
 def update_comment(

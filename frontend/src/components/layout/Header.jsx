@@ -1,9 +1,44 @@
-import { Heart, Sparkles } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Heart, Sparkles, Bell, BellOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import {
+  isPushSupported,
+  getCurrentPushSubscription,
+  enablePushNotifications,
+  disablePushNotifications,
+} from "../../utils/push";
 
 export default function Header() {
   const navigate = useNavigate();
+  const [isPushEnabled, setIsPushEnabled] = useState(false);
+  const [isPushLoading, setIsPushLoading] = useState(false);
 
+  useEffect(() => {
+    if (!isPushSupported()) return;
+    getCurrentPushSubscription()
+      .then((sub) => setIsPushEnabled(Boolean(sub)))
+      .catch(() => setIsPushEnabled(false));
+  }, []);
+
+  const handleTogglePush = async () => {
+    if (isPushLoading) return;
+    setIsPushLoading(true);
+    try {
+      if (isPushEnabled) {
+        await disablePushNotifications();
+        setIsPushEnabled(false);
+        alert("Notifications turned off.");
+      } else {
+        await enablePushNotifications();
+        setIsPushEnabled(true);
+        alert("Notifications turned on!");
+      }
+    } catch (err) {
+      alert(err.message || "Failed to update notification settings.");
+    } finally {
+      setIsPushLoading(false);
+    }
+  };
   // 2024년 8월 17일 기준 사귄 일수 및 기념일(100일 단위 / N주년) 계산 로직
 // 접속 지역 기준 사귄 일수 및 기념일(100일 단위 / N주년) 계산 로직
   const getAnniversaryInfo = () => {
@@ -71,20 +106,38 @@ export default function Header() {
         )}
       </div>
 
-      {/* 우측 상단 커플 D-Day 배지 */}
-      <div
-        className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold shrink-0 transition ${
-          message
-            ? "bg-pink-600 text-white shadow-xs" // 기념일 당일에는 우측 배지도 핑크색으로 강조!
-            : "bg-gray-100 text-gray-800"
-        }`}
-      >
-        <Heart
-          className={`w-3.5 h-3.5 ${
-            message ? "fill-white text-white" : "fill-red-500 text-red-500"
+      {/* 우측 상단: 알림 토글 버튼 + 커플 D-Day 배지 */}
+      <div className="flex items-center gap-2 shrink-0">
+        {isPushSupported() && (
+          <button
+            type="button"
+            onClick={handleTogglePush}
+            disabled={isPushLoading}
+            title={isPushEnabled ? "Turn off notifications" : "Turn on notifications"}
+            className={`p-2 rounded-full transition ${
+              isPushEnabled
+                ? "bg-gray-900 text-white"
+                : "bg-gray-100 text-gray-500 hover:text-gray-900"
+            }`}
+          >
+            {isPushEnabled ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
+          </button>
+        )}
+
+        <div
+          className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold shrink-0 transition ${
+            message
+              ? "bg-pink-600 text-white shadow-xs"
+              : "bg-gray-100 text-gray-800"
           }`}
-        />
-        <span>{days}</span>
+        >
+          <Heart
+            className={`w-3.5 h-3.5 ${
+              message ? "fill-white text-white" : "fill-red-500 text-red-500"
+            }`}
+          />
+          <span>{days}</span>
+        </div>
       </div>
     </header>
   );
