@@ -1,6 +1,5 @@
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Plus, X, Music, Loader2 } from "lucide-react";
 import api from "../api/client";
 import { Eye, EyeOff, Plus, X, Music, Loader2, Star } from "lucide-react";
 
