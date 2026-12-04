@@ -22,7 +22,7 @@ class Post(Base):
     id = Column(Integer, primary_key=True, index=True)
     author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     
-    # 게시물 유형: "text" | "photo" | "music" | "dictionary" | "balance"
+    # Post types: "text" | "photo" | "music" | "dictionary" | "balance" | "review"
     post_type = Column(String(20), nullable=False, index=True)
     
     # 공개 여부 (True: 전체 공개 / False: 내 프로필에서만 나에게 보임)
