@@ -15,6 +15,7 @@ import {
   Plus,
   X,
   Loader2,
+  Star,
 } from "lucide-react";
 import api from "../../api/client";
 
@@ -55,6 +56,10 @@ export default function PostCard({ post: initialPost, onOpenComment, onPostDelet
   const [editSituation, setEditSituation] = useState("");
   const [editOption1, setEditOption1] = useState("");
   const [editOption2, setEditOption2] = useState("");
+// 6. Review 수정용
+  const [editRating, setEditRating] = useState(0);
+  const [editWentWell, setEditWentWell] = useState("");
+  const [editToImprove, setEditToImprove] = useState("");
 
   // 밸런스 게임 체크박스 선택 상태
   const [selectedOption, setSelectedOption] = useState(
@@ -89,6 +94,14 @@ export default function PostCard({ post: initialPost, onOpenComment, onPostDelet
       setEditSituation(currentExtra.situation || "");
       setEditOption1(currentExtra.option1 || "");
       setEditOption2(currentExtra.option2 || "");
+    } else if (post.post_type === "balance") {
+      setEditSituation(currentExtra.situation || "");
+      setEditOption1(currentExtra.option1 || "");
+      setEditOption2(currentExtra.option2 || "");
+    } else if (post.post_type === "review") {
+      setEditRating(currentExtra.rating || 0);
+      setEditWentWell(currentExtra.went_well || "");
+      setEditToImprove(currentExtra.to_improve || "");
     }
 
     setShowMenu(false);
@@ -170,6 +183,20 @@ export default function PostCard({ post: initialPost, onOpenComment, onPostDelet
         option1: editOption1.trim(),
         option2: editOption2.trim(),
       };
+    } else if (post.post_type === "review") {
+      if (editRating < 1 || editRating > 5) {
+        alert("Please select a star rating from 1 to 5.");
+        return;
+      }
+      if (!editWentWell.trim() || !editToImprove.trim()) {
+        alert("Please fill in both What went well and What to improve.");
+        return;
+      }
+      updatedExtra = {
+        rating: editRating,
+        went_well: editWentWell.trim(),
+        to_improve: editToImprove.trim(),
+      };
     }
 
     setIsSaving(true);
@@ -232,6 +259,7 @@ const formatTimeAgo = (dateStr) => {
       case "music": return "Music";
       case "dictionary": return "Dictionary";
       case "balance": return "Balance game";
+      case "review": return "Review";
       default: return type;
     }
   };
@@ -578,6 +606,66 @@ const formatTimeAgo = (dateStr) => {
             </div>
           )}
 
+          {/* (6) REVIEW 수정 폼 */}
+          {post.post_type === "review" && (
+            <div className="space-y-2.5">
+              <div>
+                <label className="block text-[11px] font-bold text-gray-600 mb-1">
+                  Rating
+                </label>
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => {
+                    const isFilled = star <= editRating;
+                    return (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setEditRating(star)}
+                        aria-label={`Rate ${star} out of 5`}
+                        className="p-0.5"
+                      >
+                        <Star
+                          className={`w-5 h-5 ${
+                            isFilled
+                              ? "fill-amber-400 text-amber-400"
+                              : "fill-transparent text-gray-300"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                  <span className="ml-1.5 text-xs font-semibold text-gray-600">
+                    {editRating}/5
+                  </span>
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-gray-600 mb-1">
+                  What went well
+                </label>
+                <textarea
+                  rows={2}
+                  maxLength={2000}
+                  value={editWentWell}
+                  onChange={(e) => setEditWentWell(e.target.value)}
+                  className="w-full text-sm p-2.5 bg-white border border-gray-300 rounded-xl resize-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-gray-600 mb-1">
+                  What to improve
+                </label>
+                <textarea
+                  rows={2}
+                  maxLength={2000}
+                  value={editToImprove}
+                  onChange={(e) => setEditToImprove(e.target.value)}
+                  className="w-full text-sm p-2.5 bg-white border border-gray-300 rounded-xl resize-none"
+                />
+              </div>
+            </div>
+          )}
+
           {/* 하단 Cancel / Save 버튼 */}
           <div className="flex justify-end gap-2 pt-2">
             <button
@@ -762,6 +850,42 @@ const formatTimeAgo = (dateStr) => {
                 >
                   Vote
                 </button>
+              </div>
+            </div>
+          )}
+          {post.post_type === "review" && (
+            <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-3">
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const isFilled = star <= (extra.rating || 0);
+                  return (
+                    <Star
+                      key={star}
+                      className={`w-5 h-5 ${
+                        isFilled
+                          ? "fill-amber-400 text-amber-400"
+                          : "fill-transparent text-gray-300"
+                      }`}
+                    />
+                  );
+                })}
+                <span className="ml-1.5 text-xs font-bold text-gray-700">
+                  {extra.rating || 0}/5
+                </span>
+              </div>
+
+              <div>
+                <div className="text-xs font-bold text-gray-500 mb-0.5">What went well</div>
+                <p className="text-sm text-gray-800 whitespace-pre-line">
+                  {extra.went_well}
+                </p>
+              </div>
+
+              <div>
+                <div className="text-xs font-bold text-gray-500 mb-0.5">What to improve</div>
+                <p className="text-sm text-gray-800 whitespace-pre-line">
+                  {extra.to_improve}
+                </p>
               </div>
             </div>
           )}
