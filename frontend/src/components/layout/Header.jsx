@@ -1,5 +1,12 @@
-import { Heart, Sparkles } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Heart, Sparkles, Bell, BellOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import {
+  isPushSupported,
+  getCurrentPushSubscription,
+  enablePushNotifications,
+  disablePushNotifications,
+} from "../../utils/push";
 
 export default function Header() {
   const navigate = useNavigate();
