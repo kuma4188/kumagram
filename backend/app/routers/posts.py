@@ -385,7 +385,20 @@ def create_comment(
     db.add(new_comment)
     db.commit()
     db.refresh(new_comment)
+
+    post = db.query(Post).filter(Post.id == post_id).first()
+    if post and post.author_id != current_user.id:
+        preview = req.content.strip()[:40]
+        send_push_to_user(
+            db=db,
+            target_user_id=post.author_id,
+            title="kumagram",
+            body=f"{current_user.username} commented: {preview}",
+            url=f"/feed/{post.id}",
+        )
+
     return {"id": new_comment.id, "message": "Comment added."}
+
     post = db.query(Post).filter(Post.id == post_id).first()
     if post and post.author_id != current_user.id:
         preview = req.content.strip()[:40]
